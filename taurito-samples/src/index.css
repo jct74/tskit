@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Agave Nerd Font Mono';
+  src: url('./assets/fonts/AgaveNerdFontMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Agave Nerd Font Mono';
+  src: url('./assets/fonts/AgaveNerdFontMono-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+@layer base {
+  * {
+    font-family: 'Agave Nerd Font Mono', monospace !important;
+  }
+
+  body {
+    font-family: 'Agave Nerd Font Mono', monospace !important;
+  }
+  
+  code, pre {
+    font-family: 'Agave Nerd Font Mono', monospace !important;
+  }
+}
+
+/* Custom scrollbars for dark UI */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* AG-Grid dark theme overrides for glassmorphic design */
+.ag-theme-alpine-dark {
+  --ag-background-color: #0f172a;
+  --ag-header-background-color: #1e293b;
+  --ag-odd-row-background-color: #0f172a;
+  --ag-row-hover-color: #1e293b;
+  --ag-selected-row-background-color: #1e3a8a;
+  --ag-border-color: #334155;
+  --ag-font-family: 'Agave Nerd Font Mono', monospace;
+  --ag-font-size: 13px;
+  --ag-grid-size: 6px;
+}

@@ -1,0 +1,15 @@
+# Compiled binaries & build outputs (never push compiled EXEs with embedded creds)
+/dist/
+*.exe
+*.pdb
+*.log
+
+# Encryption keys (NEVER commit key files)
+*.key
+tscrypt.key
+*git-crypt*.key
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+.vs/

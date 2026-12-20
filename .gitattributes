@@ -1,0 +1,12 @@
+# Transparent AES-256 + HMAC-SHA256 encryption via tscrypt (git-crypt style)
+*.fardo -text filter=tscrypt diff=tscrypt
+*.fardo.bak -text filter=tscrypt diff=tscrypt
+*.aiproj -text filter=tscrypt diff=tscrypt
+*.aiproj.bak -text filter=tscrypt diff=tscrypt
+*.tsproj -text filter=tscrypt diff=tscrypt
+*.tsproj.bak -text filter=tscrypt diff=tscrypt
+*tsinfo.json -text filter=tscrypt diff=tscrypt
+*.csv -text filter=tscrypt diff=tscrypt
+
+# Keep the synthetic Notepad smoke-test sample readable in plaintext on GitHub
+samples/sample_notepad_login.tsinfo.json text !filter !diff

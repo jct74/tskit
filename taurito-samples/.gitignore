@@ -1,0 +1,33 @@
+# Node dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build outputs
+dist/
+dist-isolate/
+build/
+*.exe
+*.msi
+
+# Rust / Tauri builds
+src-tauri/target/
+
+# IDE / Editor settings
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Temporary build artifacts
+*.tmp
+temp_*.au3
+tmp/
+outputs/
+
+# Credential files (script-guide/, *.aiproj, *.fardo, *.csv, test-chamber/)
+# are intentionally NOT ignored here — they are encrypted transparently
+# by tscrypt via the root .gitattributes.
