@@ -3,6 +3,7 @@
 *.exe
 *.pdb
 *.log
+!brain-backup/**/*.log
 
 # Encryption keys (NEVER commit key files)
 *.key

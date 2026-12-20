@@ -6,7 +6,8 @@ Windows game-launcher automation suite built with zero external dependencies (bu
 
 - **`tscoordinator.exe`** (`src/TsCoordinator/`) — Intuitive GUI recorder for capturing screen coordinates, delta timestamps, active window focus steps, `{placeholderX}` (`F9`), and `[keyevent-X]` (`F10`) markers with a click-through live HUD, outputting `tsinfo.json`.
 - **`tsbuilder.exe`** (`src/TsBuilder/`) — GUI project editor for importing `tsinfo.json`, managing `.tsproj` projects, editing procedure steps and dynamic per-PC parameter tables (CSV import/export), and compiling a **single self-contained AutoIt3 binary per game** (`ts-<game>.exe` and debug `bugts-<game>.exe`).
-- **`tscrypt.exe`** (`src/TsCrypt/`) — Built-in `git-crypt`-style transparent Git filter (AES-256-CBC + HMAC-SHA256 with deterministic synthetic IV). Keeps `.fardo`, `.aiproj`, `.tsproj`, `.csv`, and `*tsinfo.json` files readable in plaintext locally while storing encrypted blobs in Git/GitHub.
+- **`tscrypt.exe`** (`src/TsCrypt/`) — Built-in `git-crypt`-style transparent Git filter (AES-256-CBC + HMAC-SHA256 with deterministic synthetic IV). Keeps `.fardo`, `.aiproj`, `.tsproj`, `.csv`, `*tsinfo.json`, and `brain-backup/` files readable in plaintext locally while storing encrypted blobs in Git/GitHub.
+- **`brain-backup/`** — `tscrypt`-encrypted backup of the Antigravity conversation context and subagent logs for cross-system continuation (see [brain-backup/README.md](brain-backup/README.md)).
 
 ## Build
 
