@@ -4,6 +4,7 @@
 *.pdb
 *.log
 !brain-backup/**/*.log
+!brain-backup-20261220-1405/**/*.log
 
 # Encryption keys (NEVER commit key files)
 *.key

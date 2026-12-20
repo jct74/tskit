@@ -14,3 +14,5 @@ samples/sample_notepad_login.tsinfo.json text !filter !diff
 # Encrypt backed-up Antigravity brain artifacts & transcripts (contain tool-output secrets)
 brain-backup/** -text filter=tscrypt diff=tscrypt
 brain-backup/README.md text !filter !diff
+brain-backup-20261220-1405/** -text filter=tscrypt diff=tscrypt
+brain-backup-20261220-1405/README.md text !filter !diff
