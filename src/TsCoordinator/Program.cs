@@ -40,6 +40,15 @@ namespace TsSuite.Coordinator
                 return;
             }
 
+            if (args != null && args.Length >= 2 &&
+                string.Equals(args[0], "--test-launch", StringComparison.OrdinalIgnoreCase))
+            {
+                string target = args[1];
+                string logPath = args.Length >= 3 ? args[2] : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "launch-debug.log");
+                CoordinatorForm.RunLaunchDiagnostic(target, logPath);
+                return;
+            }
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new CoordinatorForm());

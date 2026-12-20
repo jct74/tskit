@@ -344,7 +344,13 @@ namespace TsSuite.Builder
             sb.AppendLine("Func _TsLaunch($target)");
             sb.AppendLine("    If $target = \"\" Then Return");
             sb.AppendLine("    _TsLog(\"Launch: \" & $target)");
-            sb.AppendLine("    ShellExecute($target)");
+            sb.AppendLine("    If StringInStr($target, \"://\") > 0 Then");
+            sb.AppendLine("        Local $sExpCmd = @WindowsDir & \"\\explorer.exe \" & '\"' & $target & '\"'");
+            sb.AppendLine("        Local $iPid = Run($sExpCmd, @WindowsDir)");
+            sb.AppendLine("        If $iPid = 0 Then ShellExecute($target, \"\", @WindowsDir)");
+            sb.AppendLine("    Else");
+            sb.AppendLine("        ShellExecute($target, \"\", @WindowsDir)");
+            sb.AppendLine("    EndIf");
             sb.AppendLine("EndFunc");
             sb.AppendLine();
 

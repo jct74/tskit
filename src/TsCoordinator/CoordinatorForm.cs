@@ -36,6 +36,7 @@ namespace TsSuite.Coordinator
         private IntPtr _mouseHook;
         private Win32Native.LowLevelMouseProc _mouseProc;
         private CaptureHudForm _hud;
+        private uint _ownPid;
 
         // Identity banner controls
         private Label _lblHostname;
@@ -81,6 +82,7 @@ namespace TsSuite.Coordinator
             _lastSavedPath = "";
             _mouseHook = IntPtr.Zero;
             _mouseProc = new Win32Native.LowLevelMouseProc(MouseHookCallback);
+            _ownPid = (uint)Process.GetCurrentProcess().Id;
 
             _machine = SystemIdentity.GetCurrentIdentity();
             _screen = SystemIdentity.GetPrimaryScreenInfo();
@@ -172,12 +174,13 @@ namespace TsSuite.Coordinator
             TableLayoutPanel gameGrid = new TableLayoutPanel();
             gameGrid.Dock = DockStyle.Fill;
             gameGrid.AutoSize = true;
-            gameGrid.ColumnCount = 4;
+            gameGrid.ColumnCount = 5;
             gameGrid.RowCount = 2;
             gameGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 195f));
             gameGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            gameGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92f));
-            gameGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 128f));
+            gameGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 88f));
+            gameGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 96f));
+            gameGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 122f));
 
             Label lblGameName = new Label();
             lblGameName.Text = "Game Name:";
@@ -199,7 +202,7 @@ namespace TsSuite.Coordinator
             _chkLaunchOnStart.Anchor = AnchorStyles.Left | AnchorStyles.Top;
             _chkLaunchOnStart.Margin = new Padding(8, 5, 3, 3);
             gameGrid.Controls.Add(_chkLaunchOnStart, 2, 0);
-            gameGrid.SetColumnSpan(_chkLaunchOnStart, 2);
+            gameGrid.SetColumnSpan(_chkLaunchOnStart, 3);
 
             Label lblLaunch = new Label();
             lblLaunch.Text = "Launch EXE / BAT / LNK / URI:";
@@ -223,13 +226,21 @@ namespace TsSuite.Coordinator
             _btnBrowseLaunch.Click += BtnBrowseLaunch_Click;
             gameGrid.Controls.Add(_btnBrowseLaunch, 2, 1);
 
+            Button btnTestLaunch = new Button();
+            btnTestLaunch.Text = "Test Launch";
+            btnTestLaunch.Font = new Font("Segoe UI", 8.5f, FontStyle.Regular);
+            btnTestLaunch.Dock = DockStyle.Fill;
+            btnTestLaunch.Margin = new Padding(3, 2, 3, 2);
+            btnTestLaunch.Click += BtnTestLaunch_Click;
+            gameGrid.Controls.Add(btnTestLaunch, 3, 1);
+
             _btnAddLaunchStep = new Button();
             _btnAddLaunchStep.Text = "Add Launch Step";
             _btnAddLaunchStep.Font = new Font("Segoe UI", 8.5f, FontStyle.Regular);
             _btnAddLaunchStep.Dock = DockStyle.Fill;
             _btnAddLaunchStep.Margin = new Padding(3, 2, 3, 2);
             _btnAddLaunchStep.Click += BtnAddLaunchStep_Click;
-            gameGrid.Controls.Add(_btnAddLaunchStep, 3, 1);
+            gameGrid.Controls.Add(_btnAddLaunchStep, 4, 1);
 
             grpGame.Controls.Add(gameGrid);
             root.Controls.Add(grpGame, 0, 1);
@@ -498,9 +509,72 @@ namespace TsSuite.Coordinator
             }
         }
 
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr ShellExecuteW(
+            IntPtr hwnd, string lpOperation, string lpFile,
+            string lpParameters, string lpDirectory, int nShowCmd);
+
+        public static void RunLaunchDiagnostic(string target, string logPath)
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("Timestamp: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff"));
+            sb.AppendLine("Raw target: [" + target + "]");
+            string clean = NormalizeLaunchTargetStatic(target);
+            sb.AppendLine("Clean target: [" + clean + "]");
+            sb.AppendLine("Is64BitProcess: " + Environment.Is64BitProcess);
+            sb.AppendLine("CWD: " + Directory.GetCurrentDirectory());
+
+            string err;
+            bool ok = TryLaunchTargetStatic(clean, out err);
+            sb.AppendLine("TryLaunchTargetStatic ok=" + ok + (string.IsNullOrEmpty(err) ? "" : (" err=" + err)));
+
+            File.WriteAllText(logPath, sb.ToString(), new UTF8Encoding(false));
+        }
+
+        private static string NormalizeLaunchTargetStatic(string raw)
+        {
+            if (raw == null)
+            {
+                return "";
+            }
+            string t = raw.Trim();
+            if (t.Length >= 2 && t[0] == '"' && t[t.Length - 1] == '"')
+            {
+                t = t.Substring(1, t.Length - 2).Trim();
+            }
+            return t;
+        }
+
+        private string NormalizeLaunchTarget(string raw)
+        {
+            return NormalizeLaunchTargetStatic(raw);
+        }
+
+        private void BtnTestLaunch_Click(object sender, EventArgs e)
+        {
+            string target = NormalizeLaunchTarget(_txtLaunchTarget.Text);
+            if (string.IsNullOrEmpty(target))
+            {
+                MessageBox.Show(this, "Enter or browse for a launch target (EXE, BAT, LNK, or URI) first.",
+                    "Launch Target Empty", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            string err;
+            if (TryLaunchTarget(target, out err))
+            {
+                SetStatus("Launched: " + target);
+            }
+            else
+            {
+                SetStatus("Launch FAILED: " + err);
+                MessageBox.Show(this, "Could not launch target:\n" + target + "\n\nError: " + err,
+                    "Launch Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         private void BtnAddLaunchStep_Click(object sender, EventArgs e)
         {
-            string target = _txtLaunchTarget.Text.Trim();
+            string target = NormalizeLaunchTarget(_txtLaunchTarget.Text);
             if (string.IsNullOrEmpty(target))
             {
                 MessageBox.Show(this, "Enter or browse for a launch target (EXE, BAT, LNK, or URI) first.",
@@ -515,7 +589,7 @@ namespace TsSuite.Coordinator
             step.elapsedMs = _isCapturing ? (int)_stopwatch.ElapsedMilliseconds : _lastStepElapsedMs;
             step.note = "Launch target";
             AddStep(step);
-            SetStatus("Added launch step: " + target);
+            SetStatus("Added launch step (not launched): " + target);
         }
 
         private void BtnStart_Click(object sender, EventArgs e)
@@ -627,7 +701,8 @@ namespace TsSuite.Coordinator
             _hud.UpdateStatus(_isPaused, _steps.Count, _lastEventText);
             _hud.Show();
 
-            string launchTarget = _txtLaunchTarget.Text.Trim();
+            string launchErr = null;
+            string launchTarget = NormalizeLaunchTarget(_txtLaunchTarget.Text);
             if (_chkLaunchOnStart.Checked && !string.IsNullOrEmpty(launchTarget))
             {
                 TsStep launchStep = new TsStep();
@@ -637,12 +712,23 @@ namespace TsSuite.Coordinator
                 launchStep.elapsedMs = 0;
                 launchStep.note = "Auto-launched on capture start";
                 AddStep(launchStep);
-                TryLaunchTarget(launchTarget);
+                string err;
+                if (!TryLaunchTarget(launchTarget, out err))
+                {
+                    launchErr = err;
+                }
             }
 
             UpdateButtonStates();
 
-            if (!string.IsNullOrEmpty(failedHotkeys))
+            if (!string.IsNullOrEmpty(launchErr))
+            {
+                SetStatus("Recording (launch FAILED: " + launchErr + "). Press Ctrl+Alt+Q to stop.");
+                MessageBox.Show(this,
+                    "Recorded the launch step, but Windows could not start:\n" + launchTarget + "\n\nError: " + launchErr,
+                    "Launch Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            else if (!string.IsNullOrEmpty(failedHotkeys))
             {
                 SetStatus("Recording (some hotkeys unavailable: " + failedHotkeys + "). Press Ctrl+Alt+Q or Stop to finish.");
             }
@@ -805,7 +891,19 @@ namespace TsSuite.Coordinator
                         int cy = hookStruct.pt.y;
                         string btn = msg == Win32Native.WM_LBUTTONDOWN ? "left" : "right";
 
-                        if (!(this.Visible && this.Bounds.Contains(cx, cy)))
+                        bool hitOwnProcess = false;
+                        IntPtr hwndUnder = Win32Native.WindowFromPoint(hookStruct.pt);
+                        if (hwndUnder != IntPtr.Zero)
+                        {
+                            uint hitPid;
+                            Win32Native.GetWindowThreadProcessId(hwndUnder, out hitPid);
+                            if (hitPid == _ownPid)
+                            {
+                                hitOwnProcess = true;
+                            }
+                        }
+
+                        if (!hitOwnProcess)
                         {
                             if (!this.IsDisposed && this.IsHandleCreated)
                             {
@@ -1017,18 +1115,86 @@ namespace TsSuite.Coordinator
             _lvSteps.EndUpdate();
         }
 
-        private void TryLaunchTarget(string target)
+        private bool TryLaunchTarget(string target, out string errorMessage)
         {
+            return TryLaunchTargetStatic(target, out errorMessage);
+        }
+
+        private static bool TryLaunchTargetStatic(string target, out string errorMessage)
+        {
+            errorMessage = null;
+            string clean = NormalizeLaunchTargetStatic(target);
+            if (string.IsNullOrEmpty(clean))
+            {
+                errorMessage = "Target is empty.";
+                return false;
+            }
+
+            bool isUri = clean.IndexOf("://", StringComparison.Ordinal) > 0;
+            string workDir = "";
+            if (!isUri && File.Exists(clean))
+            {
+                try
+                {
+                    workDir = Path.GetDirectoryName(clean) ?? "";
+                }
+                catch
+                {
+                    workDir = "";
+                }
+            }
+
+            // For URIs (e.g. com.epicgames.launcher://...), delegate via explorer.exe so
+            // Windows opens it completely detached from our process tree/CWD (same as Win+R).
+            if (isUri)
+            {
+                try
+                {
+                    ProcessStartInfo expPsi = new ProcessStartInfo();
+                    expPsi.FileName = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+                        "explorer.exe");
+                    expPsi.Arguments = "\"" + clean + "\"";
+                    expPsi.UseShellExecute = false;
+                    expPsi.WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+                    Process.Start(expPsi);
+                    return true;
+                }
+                catch
+                {
+                    // Fall through to Process.Start / ShellExecuteW
+                }
+            }
+
             try
             {
                 ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = target;
+                psi.FileName = clean;
                 psi.UseShellExecute = true;
+                psi.WorkingDirectory = !string.IsNullOrEmpty(workDir)
+                    ? workDir
+                    : Environment.GetFolderPath(Environment.SpecialFolder.Windows);
                 Process.Start(psi);
+                return true;
             }
-            catch (Exception ex)
+            catch (Exception ex1)
             {
-                SetStatus("Recorded launch step, but could not start target: " + ex.Message);
+                try
+                {
+                    IntPtr res = ShellExecuteW(IntPtr.Zero, "open", clean, null,
+                        !string.IsNullOrEmpty(workDir) ? workDir : Environment.GetFolderPath(Environment.SpecialFolder.Windows), 1);
+                    if (res.ToInt64() > 32)
+                    {
+                        return true;
+                    }
+                    errorMessage = string.Format("Process.Start: {0} | ShellExecuteW code: {1}", ex1.Message, res.ToInt64());
+                    return false;
+                }
+                catch (Exception ex2)
+                {
+                    errorMessage = string.Format("Process.Start: {0} | ShellExecuteW: {1}", ex1.Message, ex2.Message);
+                    return false;
+                }
             }
         }
 
