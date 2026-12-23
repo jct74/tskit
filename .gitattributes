@@ -16,3 +16,6 @@ brain-backup/** -text filter=tscrypt diff=tscrypt
 brain-backup/README.md text !filter !diff
 brain-backup-20261220-1405/** -text filter=tscrypt diff=tscrypt
 brain-backup-20261220-1405/README.md text !filter !diff
+
+# Encrypt all script-guide files (templates, scripts, backups, CSVs, aiproj)
+taurito-samples/script-guide/** -text filter=tscrypt diff=tscrypt
