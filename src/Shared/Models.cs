@@ -138,6 +138,7 @@ namespace TsSuite.Shared
         public MachineIdentity machine { get; set; }
         public ScreenInfo screen { get; set; }
         public List<string> launches { get; set; }
+        public Dictionary<string, string> gameUris { get; set; }
         public List<TsStep> steps { get; set; }
 
         public TsInfo()
@@ -148,6 +149,7 @@ namespace TsSuite.Shared
             machine = new MachineIdentity();
             screen = new ScreenInfo();
             launches = new List<string>();
+            gameUris = new Dictionary<string, string>();
             steps = new List<TsStep>();
         }
     }
@@ -260,6 +262,7 @@ namespace TsSuite.Shared
         public string gameName { get; set; }
         public ScreenInfo screen { get; set; }
         public List<string> launches { get; set; }
+        public Dictionary<string, string> gameUris { get; set; }
         public List<TsStep> steps { get; set; }
         public List<ColumnDef> columns { get; set; }
         public List<DeviceRow> rows { get; set; }
@@ -272,6 +275,7 @@ namespace TsSuite.Shared
             gameName = "MyGame";
             screen = new ScreenInfo();
             launches = new List<string>();
+            gameUris = new Dictionary<string, string>();
             steps = new List<TsStep>();
             columns = new List<ColumnDef>();
             rows = new List<DeviceRow>();
